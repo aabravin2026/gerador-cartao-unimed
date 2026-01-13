@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerador de Cartão</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #e0e0e0; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        
+        /* Área de Input */
+        .input-area { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 30px; width: 450px; }
+        textarea { width: 100%; height: 80px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; padding: 8px; box-sizing: border-box; resize: none; }
+        button { background-color: #2e7d32; color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; }
+
+        /* Estilo do Cartão */
+        .cartao-container {
+            width: 450px;
+            height: 260px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            display: none; /* Escondido até clicar no botão */
+            border: 1px solid #ccc;
+        }
+
+        .topo-verde {
+            background-color: #2d6a4f; /* Verde escuro */
+            height: 60%;
+            padding: 20px 25px;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        .base-amarela {
+            background-color: #c5d65c; /* Amarelo esverdeado */
+            height: 40%;
+            padding: 15px 25px;
+            color: #1a1a1a;
+            box-sizing: border-box;
+        }
+
+        .label { font-size: 11px; font-weight: bold; opacity: 0.7; margin-bottom: 2px; text-transform: uppercase; }
+        .info-texto { font-size: 18px; font-weight: bold; margin-bottom: 15px; line-height: 1.2; }
+        .numero-cartao { font-size: 28px; font-weight: bold; letter-spacing: 1px; margin-top: 5px; }
+
+    </style>
+</head>
+<body>
+
+<div class="input-area">
+    <textarea id="entrada" placeholder="Cole os dados aqui..."></textarea>
+    <button onclick="gerarCartao()">GERAR CARTÃO</button>
+</div>
+
+<div id="cartao" class="cartao-container">
+    <div class="topo-verde">
+        <div class="label">PLANO</div>
+        <div id="res-plano" class="info-texto"></div>
+        
+        <div class="label">NOME</div>
+        <div id="res-nome" class="info-texto"></div>
+    </div>
+    <div class="base-amarela">
+        <div class="label">NÚMERO</div>
+        <div id="res-numero" class="numero-cartao"></div>
+    </div>
+</div>
+
+<script>
+function gerarCartao() {
+    const texto = document.getElementById('entrada').value.trim();
+    if (!texto) return;
+
+    // 1. Extrair o número e limpar (remove pontos e traços)
+    const partes = texto.split(/\s+/);
+    const numeroLimpo = partes[0].replace(/[\.\-]/g, '');
+
+    // 2. Identificar Plano e Nome
+    const palavrasChavePlano = ["AMBULATORIAL", "RD", "PARTICIPATIVO", "EMP"];
+    
+    // Localiza onde começa a descrição do plano
+    let indexPlano = -1;
+    for(let palavra of palavrasChavePlano) {
+        let pos = texto.indexOf(palavra);
+        if(pos !== -1) {
+            indexPlano = pos;
+            break;
+        }
+    }
+
+    let nome = "";
+    let plano = "";
+
+    if (indexPlano !== -1) {
+        // Nome fica entre o número e o Plano
+        nome = texto.substring(partes[0].length, indexPlano).trim();
+        plano = texto.substring(indexPlano).trim();
+    }
+
+    // 3. Preencher o cartão
+    document.getElementById('res-plano').innerText = plano || "NÃO IDENTIFICADO";
+    document.getElementById('res-nome').innerText = nome || "NÃO IDENTIFICADO";
+    document.getElementById('res-numero').innerText = numeroLimpo;
+
+    // 4. Mostrar o cartão
+    document.getElementById('cartao').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
